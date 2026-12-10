@@ -1,73 +1,154 @@
 schema_version: 1
 
+# Upstream orjson has no fixed release for the vulnerabilities disclosed on
+# 2026-12-10 (https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/).
+# This feedstock builds meteorjson, Trail of Bits' fork with the fixes, and
+# ships orjson as an alias package so that `import orjson` loads meteorjson.
+# See https://github.com/conda-forge/orjson-feedstock/issues/156.
+
 context:
   version: "3.13.0"
+  # meteorjson keeps the orjson 3.13.0 API.
+  orjson_version: "3.13.0"
 
-package:
-  name: orjson
+recipe:
+  name: orjson-split
   version: ${{ version }}
 
 source:
-  url: https://pypi.org/packages/source/o/orjson/orjson-${{ version }}.tar.gz
-  sha256: d1de5eb04485110c5da4c657e49168995d55e076b1ce60f1a042e254f4186c4f
+  - url: https://pypi.org/packages/source/m/meteorjson/meteorjson-${{ version }}.tar.gz
+    sha256: 0e88f4df859e88580cda521e9c84a22260f35cddd94fe9be91b2938e6ba35cdd
+  - path: orjson-shim
+    target_directory: orjson-shim
 
 build:
-  number: 0
+  # meteorjson's build.rs rejects free-threaded Python.
   skip: is_freethreading
-  script:
-    - if: target_platform == "linux-ppc64le"
-      then: export CARGO_BUILD_RUSTFLAGS="${CARGO_BUILD_RUSTFLAGS:-} -C link-arg=-fuse-ld=bfd"
-    - if: win
-      then: set PYO3_USE_RAW_DYLIB=0
-    - ${{ PYTHON }} -m pip install . --no-deps --no-build-isolation --disable-pip-version-check
-    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
 
-requirements:
-  build:
-    - if: build_platform != target_platform
-      then:
+outputs:
+  - package:
+      name: meteorjson
+      version: ${{ version }}
+    build:
+      number: 0
+      script:
+        - if: target_platform == "linux-ppc64le"
+          then: export CARGO_BUILD_RUSTFLAGS="${CARGO_BUILD_RUSTFLAGS:-} -C link-arg=-fuse-ld=bfd"
+        - if: win
+          then: set PYO3_USE_RAW_DYLIB=0
+        - ${{ PYTHON }} -m pip install . --no-deps --no-build-isolation --disable-pip-version-check
+        - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    requirements:
+      build:
+        - if: build_platform != target_platform
+          then:
+            - python
+            - cross-python_${{ target_platform }}
+            - crossenv
+            - maturin >=1,<2
+        - ${{ compiler("c") }}
+        - ${{ compiler("rust") }}
+        - ${{ stdlib("c") }}
+        - cargo-bundle-licenses
+      host:
         - python
-        - cross-python_${{ target_platform }}
-        - crossenv
-        - maturin >=1,<2
-    - ${{ compiler("c") }}
-    - ${{ compiler("rust") }}
-    - ${{ stdlib("c") }}
-    - cargo-bundle-licenses
-  host:
-    - python
-    - pip
-    - toml
-    - maturin >=1,<2
-  run:
-    - python
-
-tests:
-  - python:
-      imports:
-        - orjson
-  - requirements:
-      run:
         - pip
-        - mypy
-    script:
-      - pip check
-      - mypy -m orjson
+        - maturin >=1,<2
+      run:
+        - python
+    tests:
+      - python:
+          imports:
+            - meteorjson
+      - requirements:
+          run:
+            - pip
+            - mypy
+        script:
+          - pip check
+          - mypy -m meteorjson
+    about:
+      license: MPL-2.0 AND (Apache-2.0 OR MIT)
+      license_file:
+        - LICENSE-APACHE
+        - LICENSE-MIT
+        - LICENSE-MPL-2.0
+        - THIRDPARTY.yml
+        # Not found by cargo-bundle-licenses.
+        - include/cargo/encoding_rs-0.8.44/LICENSE-WHATWG
+        # yyjson is compiled in; its header carries the MIT license text.
+        - include/yyjson/yyjson.h
+      summary: Fast Python JSON library; Trail of Bits' security fork of orjson.
+      homepage: https://github.com/trailofbits/meteorjson
+      repository: https://github.com/trailofbits/meteorjson
+      documentation: https://github.com/trailofbits/meteorjson/blob/main/README.md
+
+  - package:
+      name: orjson
+      version: ${{ orjson_version }}
+    build:
+      # Build 1 was upstream orjson with backported fixes; build 2 is the alias.
+      number: 2
+      script:
+        - ${{ PYTHON }} -m pip install ./orjson-shim --no-deps --no-build-isolation --disable-pip-version-check
+    requirements:
+      build:
+        - if: build_platform != target_platform
+          then:
+            - python
+            - cross-python_${{ target_platform }}
+      host:
+        - python
+        - pip
+        - flit-core >=3.4,<4
+      run:
+        - python
+        - ${{ pin_subpackage("meteorjson", exact=True) }}
+    tests:
+      - python:
+          imports:
+            - orjson
+      - files:
+          recipe:
+            - test_orjson_alias.py
+            - test_security_fixes.py
+        requirements:
+          run:
+            - pip
+            - mypy
+        script:
+          - python test_orjson_alias.py
+          - python test_security_fixes.py
+          - pip check
+          - mypy -m orjson
+    about:
+      license: MPL-2.0
+      license_file:
+        - LICENSE-MPL-2.0
+      summary: Alias package that makes `import orjson` load meteorjson, a security fork of orjson.
+      description: |
+        Upstream orjson has unfixed security vulnerabilities, disclosed on
+        2026-12-10. On conda-forge, the orjson package is a thin alias of
+        meteorjson, Trail of Bits' fork of orjson 3.13.0, which keeps the same
+        API. `import orjson` returns the meteorjson module.
+      homepage: https://github.com/trailofbits/meteorjson
+      repository: https://github.com/trailofbits/meteorjson
+      documentation: https://github.com/trailofbits/meteorjson/blob/main/README.md
 
 about:
-  license: Apache-2.0
+  license: MPL-2.0 AND (Apache-2.0 OR MIT)
   license_file:
     - LICENSE-APACHE
     - LICENSE-MIT
-    - THIRDPARTY.yml
-  summary: orjson is a fast, correct JSON library for Python.
-  homepage: https://github.com/ijl/orjson
-  repository: https://github.com/ijl/orjson
-  documentation: https://github.com/ijl/orjson
+    - LICENSE-MPL-2.0
+  summary: meteorjson, and orjson as an alias of it.
+  homepage: https://github.com/trailofbits/meteorjson
 
 extra:
+  feedstock-name: orjson
   recipe-maintainers:
     - janjagusch
     - EntPyle
     - nehaljwani
     - synapticarbors
+    - wolfv

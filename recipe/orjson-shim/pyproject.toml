@@ -1,0 +1,11 @@
+[build-system]
+requires = ["flit_core>=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "orjson"
+version = "3.13.0"
+description = "conda-forge alias that makes `import orjson` load meteorjson"
+requires-python = ">=3.10"
+license = "MPL-2.0"
+dependencies = ["meteorjson==3.13.0"]
