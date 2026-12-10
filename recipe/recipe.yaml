@@ -22,8 +22,8 @@ source:
     target_directory: orjson-shim
 
 build:
-  # Build 1 was upstream orjson with backported fixes; build 2 is the alias.
-  number: 2
+  # main is at build 0. If #157 (build 1) merges first, bump this to 2.
+  number: 1
   # meteorjson's build.rs rejects free-threaded Python.
   skip: is_freethreading
 
