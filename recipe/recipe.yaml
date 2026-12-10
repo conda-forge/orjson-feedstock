@@ -31,7 +31,6 @@ outputs:
       name: meteorjson
       version: ${{ version }}
     build:
-      number: 0
       script:
         - if: target_platform == "linux-ppc64le"
           then: export CARGO_BUILD_RUSTFLAGS="${CARGO_BUILD_RUSTFLAGS:-} -C link-arg=-fuse-ld=bfd"
