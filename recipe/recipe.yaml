@@ -57,6 +57,12 @@ tests:
     script:
       - pip check
       - mypy -m orjson
+  # Regression checks for the backported security fixes.
+  - files:
+      recipe:
+        - test_security_fixes.py
+    script:
+      - python test_security_fixes.py
 
 about:
   license: Apache-2.0
