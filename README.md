@@ -3,15 +3,37 @@ About orjson-feedstock
 
 Feedstock license: [BSD-3-Clause](https://github.com/conda-forge/orjson-feedstock/blob/main/LICENSE.txt)
 
-Home: https://github.com/ijl/orjson
 
-Package license: Apache-2.0
+About orjson
+------------
 
-Summary: orjson is a fast, correct JSON library for Python.
+Home: https://github.com/trailofbits/meteorjson
 
-Development: https://github.com/ijl/orjson
+Package license: MPL-2.0 AND (Apache-2.0 OR MIT)
 
-Documentation: https://github.com/ijl/orjson
+Summary: Fast Python JSON library; Trail of Bits' security fork of orjson.
+
+Development: https://github.com/trailofbits/meteorjson
+
+Documentation: https://github.com/trailofbits/meteorjson/blob/main/README.md
+
+About orjson
+------------
+
+Home: https://github.com/trailofbits/meteorjson
+
+Package license: MPL-2.0
+
+Summary: Alias package that makes `import orjson` load meteorjson, a security fork of orjson.
+
+Development: https://github.com/trailofbits/meteorjson
+
+Documentation: https://github.com/trailofbits/meteorjson/blob/main/README.md
+
+Upstream orjson has unfixed security vulnerabilities, disclosed on
+2026-12-10. On conda-forge, the orjson package is a thin alias of
+meteorjson, Trail of Bits' fork of orjson 3.13.0, which keeps the same
+API. `import orjson` returns the meteorjson module.
 
 Current build status
 ====================
@@ -120,6 +142,7 @@ Current release info
 
 | Name | Downloads | Version | Platforms |
 | --- | --- | --- | --- |
+| [![Conda Recipe](https://img.shields.io/badge/recipe-meteorjson-green.svg)](https://anaconda.org/conda-forge/meteorjson) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/meteorjson.svg)](https://anaconda.org/conda-forge/meteorjson) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/meteorjson.svg)](https://anaconda.org/conda-forge/meteorjson) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/meteorjson.svg)](https://anaconda.org/conda-forge/meteorjson) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-orjson-green.svg)](https://anaconda.org/conda-forge/orjson) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/orjson.svg)](https://anaconda.org/conda-forge/orjson) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/orjson.svg)](https://anaconda.org/conda-forge/orjson) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/orjson.svg)](https://anaconda.org/conda-forge/orjson) |
 
 Installing orjson
@@ -139,7 +162,7 @@ How to use
 <summary>With conda</summary>
 
 ```
-conda install orjson
+conda install meteorjson orjson
 ```
 
 </details>
@@ -148,7 +171,7 @@ conda install orjson
 <summary>With mamba</summary>
 
 ```
-mamba install orjson
+mamba install meteorjson orjson
 ```
 
 </details>
@@ -158,9 +181,9 @@ mamba install orjson
 
 ```
 # for adding to your local project
-pixi add orjson
+pixi add meteorjson orjson
 # for installing globally
-pixi global install orjson
+pixi global install meteorjson orjson
 ```
 
 </details>
@@ -168,13 +191,13 @@ pixi global install orjson
 Search package versions
 -----------------------
 
-It is possible to list all of the versions of `orjson` available on your platform:
+It is possible to list all of the versions of `meteorjson` available on your platform:
 
 <details>
 <summary>With conda</summary>
 
 ```
-conda search orjson --channel conda-forge
+conda search meteorjson --channel conda-forge
 ```
 
 </details>
@@ -183,7 +206,7 @@ conda search orjson --channel conda-forge
 <summary>With mamba</summary>
 
 ```
-mamba search orjson --channel conda-forge
+mamba search meteorjson --channel conda-forge
 ```
 
 </details>
@@ -192,7 +215,7 @@ mamba search orjson --channel conda-forge
 <summary>With pixi</summary>
 
 ```
-pixi search orjson --channel conda-forge
+pixi search meteorjson --channel conda-forge
 ```
 
 </details>
@@ -202,16 +225,17 @@ pixi search orjson --channel conda-forge
 
 ```
 # Search all versions available on your platform:
-mamba repoquery search orjson --channel conda-forge
+mamba repoquery search meteorjson --channel conda-forge
 
-# List packages depending on `orjson`:
-mamba repoquery whoneeds orjson --channel conda-forge
+# List packages depending on `meteorjson`:
+mamba repoquery whoneeds meteorjson --channel conda-forge
 
-# List dependencies of `orjson`:
-mamba repoquery depends orjson --channel conda-forge
+# List dependencies of `meteorjson`:
+mamba repoquery depends meteorjson --channel conda-forge
 ```
 
 </details>
+
 
 
 About conda-forge
@@ -228,9 +252,7 @@ for each of the installable packages. Such a repository is known as a *feedstock
 A feedstock is made up of a conda recipe (the instructions on what and how to build
 the package) and the necessary configurations for automatic building using freely
 available continuous integration services. Thanks to the awesome service provided by
-[Azure](https://azure.microsoft.com/en-us/services/devops/), [GitHub](https://github.com/),
-[CircleCI](https://circleci.com/), [AppVeyor](https://www.appveyor.com/),
-[Drone](https://cloud.drone.io/welcome), and [TravisCI](https://travis-ci.com/)
+[Azure](https://azure.microsoft.com/en-us/services/devops/) and [GitHub](https://github.com/)
 it is possible to build and upload installable packages to the
 [conda-forge](https://anaconda.org/conda-forge) [anaconda.org](https://anaconda.org/)
 channel for Linux, Windows and OSX respectively.
@@ -284,4 +306,5 @@ Feedstock Maintainers
 * [@janjagusch](https://github.com/janjagusch/)
 * [@nehaljwani](https://github.com/nehaljwani/)
 * [@synapticarbors](https://github.com/synapticarbors/)
+* [@wolfv](https://github.com/wolfv/)
 
