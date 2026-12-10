@@ -10,9 +10,13 @@ package:
 source:
   url: https://pypi.org/packages/source/o/orjson/orjson-${{ version }}.tar.gz
   sha256: d1de5eb04485110c5da4c657e49168995d55e076b1ce60f1a042e254f4186c4f
+  patches:
+    # No fixed upstream release exists for the 2026-12-10 Trail of Bits
+    # disclosure. Fixes backported from trailofbits/meteorjson v3.13.0.
+    - 0001-backport-meteorjson-security-fixes.patch
 
 build:
-  number: 0
+  number: 1
   skip: is_freethreading
   script:
     - if: target_platform == "linux-ppc64le"
