@@ -22,6 +22,8 @@ source:
     target_directory: orjson-shim
 
 build:
+  # Build 1 was upstream orjson with backported fixes; build 2 is the alias.
+  number: 2
   # meteorjson's build.rs rejects free-threaded Python.
   skip: is_freethreading
 
@@ -30,6 +32,7 @@ outputs:
       name: meteorjson
       version: ${{ version }}
     build:
+      # New package, so it starts at 0.
       number: 0
       script:
         - if: target_platform == "linux-ppc64le"
@@ -87,8 +90,6 @@ outputs:
       name: orjson
       version: ${{ orjson_version }}
     build:
-      # Build 1 was upstream orjson with backported fixes; build 2 is the alias.
-      number: 2
       script:
         - ${{ PYTHON }} -m pip install ./orjson-shim --no-deps --no-build-isolation --disable-pip-version-check
     requirements:
