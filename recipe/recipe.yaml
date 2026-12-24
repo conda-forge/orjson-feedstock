@@ -22,7 +22,7 @@ source:
     target_directory: orjson-shim
 
 build:
-  number: 2
+  number: 3
   # meteorjson's build.rs rejects free-threaded Python.
   skip: is_freethreading
 
